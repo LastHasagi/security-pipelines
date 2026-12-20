@@ -36,7 +36,7 @@ jobs:
         if: hashFiles('uv.lock') != ''
         run: |
           uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/req.txt" -q
-          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/req.txt" --no-deps --disable-pip \
+          XDG_CACHE_HOME="$RUNNER_TEMP/cache" uvx pip-audit==2.10.1 --cache-dir "$RUNNER_TEMP/pip-audit" -r "$RUNNER_TEMP/req.txt" --no-deps --disable-pip \
             -f json -o "$RUNNER_TEMP/pip-audit.json" || true
           for pacote in $(jq -r '.dependencies[] | select(.vulns | length > 0) | .name' "$RUNNER_TEMP/pip-audit.json"); do
             uv lock --upgrade-package "$pacote"
