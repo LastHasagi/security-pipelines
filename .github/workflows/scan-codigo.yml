@@ -5,6 +5,10 @@ name: scan-codigo
 on:
   workflow_call:
     inputs:
+      runner:
+        description: Label do runner (ex. dev-local, o runner local de solutions-bytesoul/ci-runner).
+        type: string
+        default: ubuntu-latest
       dir_node:
         description: Pasta com package-lock.json. Vazio pula o npm audit.
         type: string
@@ -23,7 +27,7 @@ permissions:
 
 jobs:
   segredos:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,7 +52,7 @@ jobs:
           retention-days: 30
 
   codigo:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,7 +80,7 @@ jobs:
           retention-days: 30
 
   dependencias:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,6 +96,11 @@ jobs:
           uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/req.txt" -q
           uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/req.txt" --no-deps --disable-pip \
             -f json -o relatorios/pip-audit.json
+      # O runner local (imagem actions-runner) não traz Node no PATH.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: inputs.dir_node != ''
+        with:
+          node-version: 24
       - name: npm audit
         if: inputs.dir_node != ''
         continue-on-error: ${{ !inputs.bloquear }}
@@ -132,7 +141,7 @@ jobs:
 
   imagens:
     if: inputs.imagens != ''
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

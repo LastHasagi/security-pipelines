@@ -5,6 +5,10 @@ name: corrige-dependencias
 on:
   workflow_call:
     inputs:
+      runner:
+        description: Label do runner (ex. dev-local, o runner local de solutions-bytesoul/ci-runner).
+        type: string
+        default: ubuntu-latest
       dir_node:
         description: Pasta com package-lock.json. Vazio pula o npm.
         type: string
@@ -19,7 +23,7 @@ on:
 
 jobs:
   corrige:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 15
     env:
       BRANCH: seguranca/cves
@@ -37,6 +41,10 @@ jobs:
           for pacote in $(jq -r '.dependencies[] | select(.vulns | length > 0) | .name' "$RUNNER_TEMP/pip-audit.json"); do
             uv lock --upgrade-package "$pacote"
           done
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: inputs.dir_node != ''
+        with:
+          node-version: 24
       - name: npm
         if: inputs.dir_node != ''
         working-directory: ${{ inputs.dir_node }}

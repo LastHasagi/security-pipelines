@@ -18,6 +18,8 @@ GitHub Actions reutilizáveis de segurança. Este repo guarda só os workflows: 
 
 Fixe sempre um commit, nunca `@main`.
 
+Todos aceitam `runner` (padrão `ubuntu-latest`). Com `runner: dev-local`, rodam no runner local de [solutions-bytesoul/ci-runner](https://github.com/solutions-bytesoul/ci-runner), sem gastar minuto do GitHub.
+
 ```yaml
 # .github/workflows/seguranca.yml
 on: [push]
